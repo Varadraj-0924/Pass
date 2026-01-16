@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Checker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input[type="password"],
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input[type="password"]:focus,
+        input[type="text"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        #password {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        #password:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .toggle-password {
+            position: relative;
+            margin-top: 10px;
+        }
+
+        .toggle-password label {
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .toggle-password input[type="checkbox"] {
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 16px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result.weak {
+            background: #fee;
+            color: #c33;
+            border: 2px solid #fcc;
+        }
+
+        .result.normal {
+            background: #fff9e6;
+            color: #b8860b;
+            border: 2px solid #ffd700;
+        }
+
+        .result.strong {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 2px solid #4caf50;
+        }
+
+        .result.error {
+            background: #ffebee;
+            color: #c62828;
+            border: 2px solid #ef5350;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .requirements {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+
+        .requirements h3 {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .requirements ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .requirements li {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+            padding-left: 30px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .requirements li:before {
+            content: "○";
+            position: absolute;
+            left: 0;
+            color: #999;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .requirements li.satisfied {
+            color: #2e7d32;
+            font-weight: 500;
+        }
+
+        .requirements li.satisfied:before {
+            content: "✓";
+            color: #4caf50;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔒 Password Strength Checker</h1>
+        <p class="subtitle">Check the strength of your password instantly</p>
+        
+        <form id="passwordForm">
+            <div class="input-group">
+                <label for="password">Enter Password:</label>
+                <input type="password" id="password" name="password" placeholder="Type your password here..." autocomplete="off">
+                <div class="toggle-password">
+                    <label>
+                        <input type="checkbox" id="showPassword"> Show password
+                    </label>
+                </div>
+            </div>
+            
+            <button type="submit">Check Password Strength</button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+        </div>
+
+        <div class="result" id="result"></div>
+
+        <div class="requirements">
+            <h3>Password Requirements:</h3>
+            <ul id="requirementsList">
+                <li id="req-length">At least 8 characters long</li>
+                <li id="req-uppercase">Contains uppercase letter (A-Z)</li>
+                <li id="req-lowercase">Contains lowercase letter (a-z)</li>
+                <li id="req-digit">Contains digit (0-9)</li>
+                <li id="req-special">Contains special character (@#$%^&*!)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('passwordForm');
+        const passwordInput = document.getElementById('password');
+        const showPasswordCheckbox = document.getElementById('showPassword');
+        const resultDiv = document.getElementById('result');
+        const loadingDiv = document.getElementById('loading');
+
+        // Toggle password visibility
+        showPasswordCheckbox.addEventListener('change', function() {
+            passwordInput.type = this.checked ? 'text' : 'password';
+        });
+
+        // Form submission
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const password = passwordInput.value.trim();
+            
+            if (!password) {
+                showResult('Please enter a password', 'error');
+                return;
+            }
+
+            // Show loading
+            loadingDiv.classList.add('show');
+            resultDiv.classList.remove('show');
+
+            try {
+                const response = await fetch('/check', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ password: password })
+                });
+
+                const data = await response.json();
+                
+                // Hide loading
+                loadingDiv.classList.remove('show');
+                
+                // Show result
+                showResult(data.result, data.status);
+            } catch (error) {
+                loadingDiv.classList.remove('show');
+                showResult('An error occurred. Please try again.', 'error');
+                console.error('Error:', error);
+            }
+        });
+
+        function showResult(message, status) {
+            resultDiv.textContent = message;
+            resultDiv.className = 'result show ' + status;
+        }
+
+        // Function to check individual requirements
+        function checkRequirements(password) {
+            const lengthReq = document.getElementById('req-length');
+            const uppercaseReq = document.getElementById('req-uppercase');
+            const lowercaseReq = document.getElementById('req-lowercase');
+            const digitReq = document.getElementById('req-digit');
+            const specialReq = document.getElementById('req-special');
+
+            // Check length (at least 8 characters)
+            if (password.length >= 8) {
+                lengthReq.classList.add('satisfied');
+            } else {
+                lengthReq.classList.remove('satisfied');
+            }
+
+            // Check uppercase letter
+            if (/[A-Z]/.test(password)) {
+                uppercaseReq.classList.add('satisfied');
+            } else {
+                uppercaseReq.classList.remove('satisfied');
+            }
+
+            // Check lowercase letter
+            if (/[a-z]/.test(password)) {
+                lowercaseReq.classList.add('satisfied');
+            } else {
+                lowercaseReq.classList.remove('satisfied');
+            }
+
+            // Check digit
+            if (/[0-9]/.test(password)) {
+                digitReq.classList.add('satisfied');
+            } else {
+                digitReq.classList.remove('satisfied');
+            }
+
+            // Check special character
+            if (/[@#$%^&*!]/.test(password)) {
+                specialReq.classList.add('satisfied');
+            } else {
+                specialReq.classList.remove('satisfied');
+            }
+        }
+
+        // Real-time checking on input
+        let checkTimeout;
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            
+            // Check requirements in real-time
+            checkRequirements(password);
+            
+            clearTimeout(checkTimeout);
+            
+            if (password.trim().length > 0) {
+                checkTimeout = setTimeout(() => {
+                    form.dispatchEvent(new Event('submit'));
+                }, 500); // Check after 500ms of no typing
+            } else {
+                resultDiv.classList.remove('show');
+                // Reset all requirements when password is empty
+                document.querySelectorAll('#requirementsList li').forEach(li => {
+                    li.classList.remove('satisfied');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
